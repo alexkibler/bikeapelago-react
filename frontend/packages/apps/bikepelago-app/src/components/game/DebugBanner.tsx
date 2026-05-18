@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 
 import { API_BASE } from '../../lib/api';
 import { getToken } from '../../store/authStore';
@@ -14,9 +14,14 @@ const DebugBanner = () => {
   const [clearing, setClearing] = useState(false);
   const [completing, setCompleting] = useState(false);
 
-  if (!debugMode) return null;
+  // ⚡ Bolt: Cache available node count calculation
+  // Must be declared before early return to follow Rules of Hooks
+  const availableNodes = useMemo(
+    () => nodes.filter((n) => n.state === 'Available'),
+    [nodes],
+  );
 
-  const availableNodes = nodes.filter((n) => n.state === 'Available');
+  if (!debugMode) return null;
 
   const handleForceComplete = async () => {
     if (completing || !session) return;
