@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
   ChevronDown,
@@ -130,9 +130,22 @@ const RoutePanel = ({ sessionId }: { sessionId: string }) => {
       [cat]: !prev[cat as keyof typeof prev],
     }));
 
-  const availableNodes = nodes.filter((n) => n.state === 'Available');
-  const checkedNodes = nodes.filter((n) => n.state === 'Checked');
-  const hiddenNodes = nodes.filter((n) => n.state === 'Hidden');
+  const { availableNodes, checkedNodes, hiddenNodes } = useMemo(() => {
+    // ⚡ Bolt: Replace multiple independent O(N) filter passes with a single pass
+    // to reduce redundant object allocations during render loops.
+    const result = {
+      availableNodes: [] as typeof nodes,
+      checkedNodes: [] as typeof nodes,
+      hiddenNodes: [] as typeof nodes,
+    };
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.state === 'Available') result.availableNodes.push(n);
+      else if (n.state === 'Checked') result.checkedNodes.push(n);
+      else if (n.state === 'Hidden') result.hiddenNodes.push(n);
+    }
+    return result;
+  }, [nodes]);
 
   const hasSelection = selectedNodeIds.size > 0;
   const canRoute = (hasSelection || availableNodes.length > 0) && !isRouting;
