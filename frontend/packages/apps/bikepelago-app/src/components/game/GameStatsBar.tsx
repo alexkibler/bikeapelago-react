@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useArchipelagoStore } from '../../store/archipelagoStore';
 import type { GameSession, MapNode } from '../../types/game';
@@ -11,8 +11,18 @@ interface GameStatsBarProps {
 const GameStatsBar = ({ session, nodes }: GameStatsBarProps) => {
   const { status, error } = useArchipelagoStore();
   const [showStatsInfo, setShowStatsInfo] = useState(false);
-  const arrivalChecked = nodes.filter((n) => n.is_arrival_checked).length;
-  const precisionChecked = nodes.filter((n) => n.is_precision_checked).length;
+  const { arrivalChecked, precisionChecked } = useMemo(() => {
+    // ⚡ Bolt: Replace multiple independent O(N) filter passes with a single pass
+    // to reduce redundant object allocations and iterations during render.
+    let arrChecked = 0;
+    let precChecked = 0;
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.is_arrival_checked) arrChecked++;
+      if (n.is_precision_checked) precChecked++;
+    }
+    return { arrivalChecked: arrChecked, precisionChecked: precChecked };
+  }, [nodes]);
   const totalPossibleChecks = nodes.length * 2;
 
   const statusColor =
