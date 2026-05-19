@@ -66,6 +66,8 @@ const UploadPanel = ({ sessionId }: { sessionId: string }) => {
           {!selectedFile ? (
             <>
               <button
+                aria-label='Select .FIT file'
+                title='Select .FIT file'
                 onClick={() => fileInputRef.current?.click()}
                 className='w-16 h-16 rounded-full bg-[var(--color-primary-hex)]/10 text-[var(--color-primary-hex)] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform'
               >
