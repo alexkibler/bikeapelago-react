@@ -12,3 +12,8 @@
 **Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was recording the raw `Authorization` header directly into the database (`ApiLogs` table). This meant that whenever a client or server error occurred, the plaintext JWT was stored, exposing active user sessions to anyone with database access.
 **Learning:** Logging entire HTTP headers without redaction often leads to the exposure of sensitive credentials, such as Bearer tokens, cookies, or API keys.
 **Prevention:** Always sanitize or selectively redact sensitive HTTP headers (especially `Authorization` and `Cookie`) before logging them to persistent storage.
+
+## 2026-05-18 - Fix Admin Bypass for User Management
+**Vulnerability:** The `GenericDataController` allowed admins to bypass normal user creation and update flows, resulting in passwords being saved as plaintext and identity logic being skipped for the `AspNetUsers` table.
+**Learning:** Generic CRUD data endpoints that iterate over database context models are highly dangerous if they include tables that require specific side-effects (like password hashing for users).
+**Prevention:** Always explicitly blacklist or exclude sensitive tables (like `AspNetUsers`) from generic data endpoints, forcing those actions through dedicated, secure controllers.

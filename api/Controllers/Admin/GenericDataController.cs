@@ -90,6 +90,9 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
+        if (tableName.Equals("AspNetUsers", StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { message = "Users must be created through Auth endpoints to ensure password hashing." });
+
         var clrType = entityType.ClrType;
         var item = JsonSerializer.Deserialize(body.GetRawText(), clrType);
         if (item == null) return BadRequest();
@@ -105,6 +108,9 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     {
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
+
+        if (tableName.Equals("AspNetUsers", StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { message = "Users must be updated through Auth endpoints to ensure password hashing." });
 
         var clrType = entityType.ClrType;
         object? parsedId = id;
