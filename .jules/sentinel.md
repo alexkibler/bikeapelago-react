@@ -12,3 +12,8 @@
 **Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was recording the raw `Authorization` header directly into the database (`ApiLogs` table). This meant that whenever a client or server error occurred, the plaintext JWT was stored, exposing active user sessions to anyone with database access.
 **Learning:** Logging entire HTTP headers without redaction often leads to the exposure of sensitive credentials, such as Bearer tokens, cookies, or API keys.
 **Prevention:** Always sanitize or selectively redact sensitive HTTP headers (especially `Authorization` and `Cookie`) before logging them to persistent storage.
+
+## 2024-05-21 - Fix Plaintext Password Logging in Error Middleware
+**Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was reading the full request body and truncating it to 2000 characters before saving it to the database (`ApiLogs` table). This inadvertently logged plaintext passwords from authentication requests (like `/api/auth/register` or `/api/auth/login`) directly into the database.
+**Learning:** When redacting sensitive data from logged request payloads using regular expressions, the redaction must always be applied *before* truncating the payload. Truncating first can sever regex boundaries (such as a closing quote), leading to incomplete redaction and secret exposure.
+**Prevention:** Always redact sensitive JSON fields before performing string truncation, and ensure that custom logging middleware is thoroughly tested with authentication requests to prevent credential leaks.
