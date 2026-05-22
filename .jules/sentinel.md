@@ -12,3 +12,8 @@
 **Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was recording the raw `Authorization` header directly into the database (`ApiLogs` table). This meant that whenever a client or server error occurred, the plaintext JWT was stored, exposing active user sessions to anyone with database access.
 **Learning:** Logging entire HTTP headers without redaction often leads to the exposure of sensitive credentials, such as Bearer tokens, cookies, or API keys.
 **Prevention:** Always sanitize or selectively redact sensitive HTTP headers (especially `Authorization` and `Cookie`) before logging them to persistent storage.
+
+## 2024-05-22 - Fix Mass Assignment in GenericDataController
+**Vulnerability:** The `GenericDataController` endpoints blindly trusted the `tableName` parameter to perform read, create, update, and delete operations using Entity Framework Core reflection. This allowed administrators to bypass business logic and directly modify highly sensitive Identity tables, such as `AspNetUsers` and `AspNetUserRoles`.
+**Learning:** Generic CRUD controllers must explicitly block access to sensitive tables, particularly those managing authentication, authorization, or internal security state (like `ApiLogs`). A static blocklist using `StringComparer.OrdinalIgnoreCase` is an effective, robust way to prevent mass assignment or inappropriate object references in generic endpoints. Read access can also leak sensitive info such as password hashes.
+**Prevention:** When building reflection-based administrative interfaces or generic data controllers, always start with an explicit list of allowed tables or a strict blocklist of forbidden tables to prevent bypassing application-level security constraints.

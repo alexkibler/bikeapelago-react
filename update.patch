@@ -1,0 +1,27 @@
+--- api/Controllers/Admin/GenericDataController.cs
++++ api/Controllers/Admin/GenericDataController.cs
+@@ -13,7 +13,7 @@
+ {
+     private readonly BikeapelagoDbContext _context = context;
+
+-    private static readonly string[] _sensitiveTables = { "AspNetUsers" };
++    private static readonly string[] _sensitiveTables = { "AspNetUsers", "AspNetUserRoles", "AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetRoles", "AspNetRoleClaims", "ApiLogs" };
+
+     [HttpGet("{tableName}")]
+     public async Task<IActionResult> GetList(string tableName, [FromQuery] int page = 1, [FromQuery] int perPage = 30)
+     {
++        if (_sensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
++            return BadRequest(new { message = "Accessing this table via generic CRUD is forbidden." });
++
+         if (page < 1)
+             return BadRequest(new { message = "page must be at least 1." });
+
+@@ -58,6 +58,9 @@
+     [HttpGet("{tableName}/{id}")]
+     public async Task<IActionResult> GetOne(string tableName, string id)
+     {
++        if (_sensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
++            return BadRequest(new { message = "Accessing this table via generic CRUD is forbidden." });
++
+         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
+         if (entityType == null) return NotFound();
