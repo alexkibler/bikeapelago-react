@@ -13,6 +13,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
 {
     private readonly BikeapelagoDbContext _context = context;
 
+    private static readonly string[] _sensitiveTables = { "AspNetUsers", "AspNetUserRoles", "AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetRoles", "AspNetRoleClaims", "ApiLogs" };
+
     [HttpGet("{tableName}")]
     public async Task<IActionResult> GetList(string tableName, [FromQuery] int page = 1, [FromQuery] int perPage = 30)
     {
@@ -87,6 +89,9 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpPost("{tableName}")]
     public async Task<IActionResult> Create(string tableName, [FromBody] JsonElement body)
     {
+        if (_sensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
+            return BadRequest(new { message = "Modifying this table via generic CRUD is forbidden." });
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
@@ -103,6 +108,9 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpPut("{tableName}/{id}")]
     public async Task<IActionResult> Update(string tableName, string id, [FromBody] JsonElement body)
     {
+        if (_sensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
+            return BadRequest(new { message = "Modifying this table via generic CRUD is forbidden." });
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
@@ -128,6 +136,9 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpDelete("{tableName}/{id}")]
     public async Task<IActionResult> Delete(string tableName, string id)
     {
+        if (_sensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
+            return BadRequest(new { message = "Modifying this table via generic CRUD is forbidden." });
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
