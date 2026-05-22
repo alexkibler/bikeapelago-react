@@ -1,0 +1,3 @@
+## 2024-05-22 - Missing aria-expanded on collapsible side panels
+**Learning:** In the bikepelago-app `Sidebar` and `BottomNav` components, panel toggle buttons (like "Chat", "Inventory") correctly update visual state based on `activePanel`, but were missing `aria-expanded` attributes. This prevented screen readers from knowing whether the associated panel was open or closed.
+**Action:** When working on toggle buttons that control expanding/collapsing elements (especially standard navigation panels like sidebars and bottom sheets), always ensure `aria-expanded` is dynamically linked to the active state.
