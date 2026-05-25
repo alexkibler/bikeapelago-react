@@ -12,3 +12,8 @@
 **Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was recording the raw `Authorization` header directly into the database (`ApiLogs` table). This meant that whenever a client or server error occurred, the plaintext JWT was stored, exposing active user sessions to anyone with database access.
 **Learning:** Logging entire HTTP headers without redaction often leads to the exposure of sensitive credentials, such as Bearer tokens, cookies, or API keys.
 **Prevention:** Always sanitize or selectively redact sensitive HTTP headers (especially `Authorization` and `Cookie`) before logging them to persistent storage.
+
+## 2025-05-15 - Fix Exposure of Sensitive Tables via Generic API
+**Vulnerability:** A generic dynamic CRUD controller (`GenericDataController`) exposed all database tables via reflection, including sensitive ASP.NET Core Identity tables (like `AspNetUsers`, `AspNetUserRoles`) and security tables like `ApiLogs`, allowing potential unauthorized read/write/delete of critical domain structures, including password hashes, bypassing specific business logic and explicit data models.
+**Learning:** Generic, reflection-based administrative CRUD endpoints that automatically map to any `DbContext.Set<T>` without explicit boundary limitations inadvertently create severe Information Disclosure and Privilege Escalation vulnerabilities by leaking underlying identity and framework-managed tables.
+**Prevention:** When exposing generic API routes, always implement a strict allowlist of domain models, or at a minimum, a comprehensive static blocklist of sensitive internal/framework tables (e.g., using `StringComparer.OrdinalIgnoreCase`) at the beginning of all mapped operations to immediately return `Forbid()`.
