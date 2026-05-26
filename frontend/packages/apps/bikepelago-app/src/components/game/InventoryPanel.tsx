@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 
 import {
   CheckCircle2,
@@ -36,8 +36,15 @@ const InventoryPanel = () => {
     RADIUS_INC: { name: 'Progressive Radius Increase', id: 802006 },
   };
 
-  const receivedCount = (itemId: number) =>
-    receivedItems.filter((i) => i.id === itemId).length;
+  const itemCounts = useMemo(() => {
+    const counts: Record<number, number> = {};
+    for (const item of receivedItems) {
+      counts[item.id] = (counts[item.id] || 0) + 1;
+    }
+    return counts;
+  }, [receivedItems]);
+
+  const receivedCount = (itemId: number) => itemCounts[itemId] || 0;
   const activeCount = (itemId: number, used: number | undefined) =>
     Math.max(0, receivedCount(itemId) - (used ?? 0));
 
