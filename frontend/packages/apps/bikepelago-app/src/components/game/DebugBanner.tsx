@@ -14,10 +14,10 @@ const DebugBanner = () => {
   const [clearing, setClearing] = useState(false);
   const [completing, setCompleting] = useState(false);
 
-  if (!debugMode) return null;
 
   const availableNodes = nodes.filter((n) => n.state === 'Available');
 
+  if (!debugMode) return null;
   const handleForceComplete = async () => {
     if (completing || !session) return;
     setCompleting(true);
