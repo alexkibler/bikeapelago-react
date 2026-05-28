@@ -13,6 +13,10 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
 {
     private readonly BikeapelagoDbContext _context = context;
 
+    private static readonly string[] BlockedTables = { "AspNetUsers", "AspNetUserRoles", "ApiLogs" };
+
+    private bool IsTableBlocked(string tableName) => BlockedTables.Contains(tableName, StringComparer.OrdinalIgnoreCase);
+
     [HttpGet("{tableName}")]
     public async Task<IActionResult> GetList(string tableName, [FromQuery] int page = 1, [FromQuery] int perPage = 30)
     {
@@ -21,6 +25,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
 
         if (perPage < 1 || perPage > 200)
             return BadRequest(new { message = "perPage must be between 1 and 200." });
+
+        if (IsTableBlocked(tableName)) return Forbid();
 
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound(new { message = $"Table {tableName} not found." });
@@ -68,6 +74,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpGet("{tableName}/{id}")]
     public async Task<IActionResult> GetOne(string tableName, string id)
     {
+        if (IsTableBlocked(tableName)) return Forbid();
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
@@ -87,6 +95,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpPost("{tableName}")]
     public async Task<IActionResult> Create(string tableName, [FromBody] JsonElement body)
     {
+        if (IsTableBlocked(tableName)) return Forbid();
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
@@ -103,6 +113,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpPut("{tableName}/{id}")]
     public async Task<IActionResult> Update(string tableName, string id, [FromBody] JsonElement body)
     {
+        if (IsTableBlocked(tableName)) return Forbid();
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
@@ -128,6 +140,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpDelete("{tableName}/{id}")]
     public async Task<IActionResult> Delete(string tableName, string id)
     {
+        if (IsTableBlocked(tableName)) return Forbid();
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
