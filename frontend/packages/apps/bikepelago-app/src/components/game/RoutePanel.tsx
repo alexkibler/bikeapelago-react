@@ -81,6 +81,7 @@ const CategoryHeader = ({
 }) => (
   <button
     onClick={onClick}
+    aria-expanded={isOpen}
     className='w-full flex items-center justify-between p-4 bg-[rgb(var(--color-surface-overlay))] hover:bg-[rgb(var(--color-surface-overlay))]/[0.08] transition-colors border-b border-[var(--color-border-hex)]'
   >
     <div className='flex items-center gap-3'>
