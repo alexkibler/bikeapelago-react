@@ -12,3 +12,8 @@
 **Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was recording the raw `Authorization` header directly into the database (`ApiLogs` table). This meant that whenever a client or server error occurred, the plaintext JWT was stored, exposing active user sessions to anyone with database access.
 **Learning:** Logging entire HTTP headers without redaction often leads to the exposure of sensitive credentials, such as Bearer tokens, cookies, or API keys.
 **Prevention:** Always sanitize or selectively redact sensitive HTTP headers (especially `Authorization` and `Cookie`) before logging them to persistent storage.
+
+## 2026-05-29 - Fix Information Disclosure via GenericDataController
+**Vulnerability:** The `GenericDataController` permitted dynamic reflection-based CRUD operations for all entity types exposed in the `BikeapelagoDbContext`, including highly sensitive tables like `AspNetUsers` (which contains password hashes) and `ApiLogs`.
+**Learning:** Automatically exposing all internal entity models through generic controllers via reflection circumvents business logic and access controls, creating significant information disclosure and privilege escalation risks.
+**Prevention:** Implement an explicit allowlist or static blocklist (`HashSet` with `StringComparer.OrdinalIgnoreCase`) for reflection-based generic data operations to prevent unauthorized read/write access to sensitive identity and operational tables.
