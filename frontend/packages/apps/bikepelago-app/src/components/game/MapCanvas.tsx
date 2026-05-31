@@ -467,6 +467,7 @@ const MapCanvas = ({ session, nodes }: MapCanvasProps) => {
         <div className='bg-[var(--color-surface-hex)]/90 backdrop-blur-md rounded-xl border border-[var(--color-border-strong-hex)] shadow-2xl overflow-hidden flex flex-col'>
           <button
             aria-label='Zoom in'
+            title='Zoom In'
             onClick={() => mapRef.current?.zoomIn()}
             className='p-3 hover:bg-[rgb(var(--color-surface-overlay))] text-[var(--color-text-hex)] transition-colors border-b border-[var(--color-border-hex)]'
           >
@@ -487,6 +488,7 @@ const MapCanvas = ({ session, nodes }: MapCanvasProps) => {
           </button>
           <button
             aria-label='Zoom out'
+            title='Zoom Out'
             onClick={() => mapRef.current?.zoomOut()}
             className='p-3 hover:bg-[rgb(var(--color-surface-overlay))] text-[var(--color-text-hex)] transition-colors'
           >
