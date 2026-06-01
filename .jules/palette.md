@@ -1,0 +1,3 @@
+## 2024-05-30 - Add aria-expanded to state-toggling panel buttons
+**Learning:** When building custom bottom sheets or side panels navigated by state-toggling buttons (like the `togglePanel` mechanism used in `Sidebar.tsx` and `BottomNav.tsx`), these buttons must dynamically include the `aria-expanded` attribute mapped to their current active state. Without this, screen reader users receive no contextual feedback indicating whether activating the button will open or close a section.
+**Action:** When implementing collapsible UI components with toggle buttons, always ensure `aria-expanded` correctly references the active state variable.
