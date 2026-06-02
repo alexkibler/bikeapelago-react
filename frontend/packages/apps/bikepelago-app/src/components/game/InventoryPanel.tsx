@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 
 import {
   CheckCircle2,
@@ -15,6 +15,25 @@ import { useArchipelagoStore } from '../../store/archipelagoStore';
 import { useDebugStore } from '../../store/debugStore';
 import { useGameStore } from '../../store/gameStore';
 
+// Define useful item names and IDs
+const ITEMS = {
+  DETOUR: { name: 'Detour', id: 802010 },
+  DRONE: { name: 'Drone', id: 802011 },
+  SIGNAL_AMPLIFIER: { name: 'Signal Amplifier', id: 802012 },
+  PASS_NORTH: { name: 'North Quadrant Pass', id: 802002 },
+  PASS_SOUTH: { name: 'South Quadrant Pass', id: 802003 },
+  PASS_EAST: { name: 'East Quadrant Pass', id: 802004 },
+  PASS_WEST: { name: 'West Quadrant Pass', id: 802005 },
+  RADIUS_INC: { name: 'Progressive Radius Increase', id: 802006 },
+};
+
+const EXCLUDED_OTHER_ITEM_NAMES = new Set([
+  ITEMS.DETOUR.name,
+  ITEMS.DRONE.name,
+  ITEMS.SIGNAL_AMPLIFIER.name,
+  'Location Swap',
+]);
+
 const InventoryPanel = () => {
   const { id: sessionId } = useParams<{ id: string }>();
   const session = useGameStore((s) => s.session);
@@ -24,20 +43,32 @@ const InventoryPanel = () => {
   const [isUsing, setIsUsing] = useState(false);
   const debugMode = useDebugStore((s) => s.debugMode);
 
-  // Define useful item names and IDs
-  const ITEMS = {
-    DETOUR: { name: 'Detour', id: 802010 },
-    DRONE: { name: 'Drone', id: 802011 },
-    SIGNAL_AMPLIFIER: { name: 'Signal Amplifier', id: 802012 },
-    PASS_NORTH: { name: 'North Quadrant Pass', id: 802002 },
-    PASS_SOUTH: { name: 'South Quadrant Pass', id: 802003 },
-    PASS_EAST: { name: 'East Quadrant Pass', id: 802004 },
-    PASS_WEST: { name: 'West Quadrant Pass', id: 802005 },
-    RADIUS_INC: { name: 'Progressive Radius Increase', id: 802006 },
-  };
+  // Optimize derived state from receivedItems with a single O(N) pass
+  // This avoids redundant .filter().length and .reduce() calculations on every render
+  const { itemCounts, otherItems } = useMemo(() => {
+    const counts: Record<number, number> = {};
+    const otherAcc: Record<number, { id: number; name: string; count: number }> = {};
 
-  const receivedCount = (itemId: number) =>
-    receivedItems.filter((i) => i.id === itemId).length;
+    for (const item of receivedItems) {
+      // Count all items
+      counts[item.id] = (counts[item.id] || 0) + 1;
+
+      // Group other items
+      if (!EXCLUDED_OTHER_ITEM_NAMES.has(item.name)) {
+        if (!otherAcc[item.id]) {
+          otherAcc[item.id] = { ...item, count: 0 };
+        }
+        otherAcc[item.id].count += 1;
+      }
+    }
+
+    return {
+      itemCounts: counts,
+      otherItems: Object.values(otherAcc),
+    };
+  }, [receivedItems]);
+
+  const receivedCount = (itemId: number) => itemCounts[itemId] || 0;
   const activeCount = (itemId: number, used: number | undefined) =>
     Math.max(0, receivedCount(itemId) - (used ?? 0));
 
@@ -142,29 +173,6 @@ const InventoryPanel = () => {
       e.currentTarget.blur();
     }
   };
-
-  const otherItems = Object.values(
-    receivedItems
-      .filter(
-        (i) =>
-          ![
-            ITEMS.DETOUR.name,
-            ITEMS.DRONE.name,
-            ITEMS.SIGNAL_AMPLIFIER.name,
-            'Location Swap',
-          ].includes(i.name),
-      )
-      .reduce(
-        (acc, item) => {
-          if (!acc[item.id]) {
-            acc[item.id] = { ...item, count: 0 };
-          }
-          acc[item.id].count += 1;
-          return acc;
-        },
-        {} as Record<number, { id: number; name: string; count: number }>,
-      ),
-  );
 
   const ItemCount = ({ count, itemId }: { count: number; itemId: number }) => {
     if (debugMode) {
