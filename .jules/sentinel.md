@@ -12,3 +12,7 @@
 **Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was recording the raw `Authorization` header directly into the database (`ApiLogs` table). This meant that whenever a client or server error occurred, the plaintext JWT was stored, exposing active user sessions to anyone with database access.
 **Learning:** Logging entire HTTP headers without redaction often leads to the exposure of sensitive credentials, such as Bearer tokens, cookies, or API keys.
 **Prevention:** Always sanitize or selectively redact sensitive HTTP headers (especially `Authorization` and `Cookie`) before logging them to persistent storage.
+## 2024-05-24 - Restrict Generic Data Controller from Sensitive Tables
+**Vulnerability:** The reflection-based generic CRUD controller allowed admins to access and modify sensitive system tables like AspNetUsers and ApiLogs directly.
+**Learning:** Dynamic reflection-based endpoints bypass domain logic and can inadvertently leak or allow modification of sensitive data (like password hashes) if they lack explicit table whitelisting or blocklisting.
+**Prevention:** Explicitly block sensitive tables from all generic operations using a static blocklist with case-insensitive comparison.
