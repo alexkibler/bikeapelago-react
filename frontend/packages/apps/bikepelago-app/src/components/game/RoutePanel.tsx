@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
   ChevronDown,
@@ -130,9 +130,19 @@ const RoutePanel = ({ sessionId }: { sessionId: string }) => {
       [cat]: !prev[cat as keyof typeof prev],
     }));
 
-  const availableNodes = nodes.filter((n) => n.state === 'Available');
-  const checkedNodes = nodes.filter((n) => n.state === 'Checked');
-  const hiddenNodes = nodes.filter((n) => n.state === 'Hidden');
+  const { availableNodes, checkedNodes, hiddenNodes } = useMemo(() => {
+    const result = {
+      availableNodes: [] as MapNode[],
+      checkedNodes: [] as MapNode[],
+      hiddenNodes: [] as MapNode[],
+    };
+    for (const n of nodes) {
+      if (n.state === 'Available') result.availableNodes.push(n);
+      else if (n.state === 'Checked') result.checkedNodes.push(n);
+      else if (n.state === 'Hidden') result.hiddenNodes.push(n);
+    }
+    return result;
+  }, [nodes]);
 
   const hasSelection = selectedNodeIds.size > 0;
   const canRoute = (hasSelection || availableNodes.length > 0) && !isRouting;
