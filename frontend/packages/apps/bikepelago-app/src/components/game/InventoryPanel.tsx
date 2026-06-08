@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 
 import {
   CheckCircle2,
@@ -36,8 +36,17 @@ const InventoryPanel = () => {
     RADIUS_INC: { name: 'Progressive Radius Increase', id: 802006 },
   };
 
-  const receivedCount = (itemId: number) =>
-    receivedItems.filter((i) => i.id === itemId).length;
+  const receivedItemsCountMap = useMemo(() => {
+    return receivedItems.reduce(
+      (acc, item) => {
+        acc[item.id] = (acc[item.id] || 0) + 1;
+        return acc;
+      },
+      {} as Record<number, number>,
+    );
+  }, [receivedItems]);
+
+  const receivedCount = (itemId: number) => receivedItemsCountMap[itemId] || 0;
   const activeCount = (itemId: number, used: number | undefined) =>
     Math.max(0, receivedCount(itemId) - (used ?? 0));
 
@@ -143,19 +152,20 @@ const InventoryPanel = () => {
     }
   };
 
-  const otherItems = Object.values(
-    receivedItems
-      .filter(
-        (i) =>
-          ![
-            ITEMS.DETOUR.name,
-            ITEMS.DRONE.name,
-            ITEMS.SIGNAL_AMPLIFIER.name,
-            'Location Swap',
-          ].includes(i.name),
-      )
-      .reduce(
+  const otherItems = useMemo(() => {
+    return Object.values(
+      receivedItems.reduce(
         (acc, item) => {
+          if (
+            [
+              ITEMS.DETOUR.name,
+              ITEMS.DRONE.name,
+              ITEMS.SIGNAL_AMPLIFIER.name,
+              'Location Swap',
+            ].includes(item.name)
+          ) {
+            return acc;
+          }
           if (!acc[item.id]) {
             acc[item.id] = { ...item, count: 0 };
           }
@@ -164,7 +174,13 @@ const InventoryPanel = () => {
         },
         {} as Record<number, { id: number; name: string; count: number }>,
       ),
-  );
+    );
+  }, [
+    receivedItems,
+    ITEMS.DETOUR.name,
+    ITEMS.DRONE.name,
+    ITEMS.SIGNAL_AMPLIFIER.name,
+  ]);
 
   const ItemCount = ({ count, itemId }: { count: number; itemId: number }) => {
     if (debugMode) {
