@@ -30,6 +30,7 @@ const SidePanelCoordinator = ({ panel }: SidePanelCoordinatorProps) => {
           </span>
           <button
             aria-label='Close panel'
+            title='Close panel'
             onClick={() => setActivePanel(null)}
             className='p-2 hover:bg-[rgb(var(--color-surface-overlay))] rounded-lg text-[var(--color-text-muted-hex)]'
           >
