@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 
 import {
   CheckCircle2,
@@ -143,28 +143,28 @@ const InventoryPanel = () => {
     }
   };
 
-  const otherItems = Object.values(
-    receivedItems
-      .filter(
-        (i) =>
-          ![
-            ITEMS.DETOUR.name,
-            ITEMS.DRONE.name,
-            ITEMS.SIGNAL_AMPLIFIER.name,
-            'Location Swap',
-          ].includes(i.name),
-      )
-      .reduce(
-        (acc, item) => {
+  const otherItems = useMemo(() => {
+    const hiddenNames = new Set([
+      ITEMS.DETOUR.name,
+      ITEMS.DRONE.name,
+      ITEMS.SIGNAL_AMPLIFIER.name,
+      'Location Swap',
+    ]);
+
+    const reduced = receivedItems.reduce(
+      (acc, item) => {
+        if (!hiddenNames.has(item.name)) {
           if (!acc[item.id]) {
             acc[item.id] = { ...item, count: 0 };
           }
           acc[item.id].count += 1;
-          return acc;
-        },
-        {} as Record<number, { id: number; name: string; count: number }>,
-      ),
-  );
+        }
+        return acc;
+      },
+      {} as Record<number, { id: number; name: string; count: number }>,
+    );
+    return Object.values(reduced);
+  }, [receivedItems]);
 
   const ItemCount = ({ count, itemId }: { count: number; itemId: number }) => {
     if (debugMode) {
