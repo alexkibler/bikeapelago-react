@@ -216,6 +216,8 @@ const InventoryPanel = () => {
               onClick={() => void handleUseDetour()}
               disabled={isUsing || selectedNodeIds.size !== 1}
               className='w-full py-2 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-600 text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-2'
+              aria-label={selectedNodeIds.size === 1 ? 'Use Detour on Selected Node' : 'Detour unavailable: Select a node on map'}
+              title={selectedNodeIds.size !== 1 ? 'Select exactly one node on the map to use this item' : undefined}
             >
               {selectedNodeIds.size === 1
                 ? 'Use on Selected Node'
@@ -247,6 +249,8 @@ const InventoryPanel = () => {
               onClick={() => void handleUseDrone()}
               disabled={isUsing || selectedNodeIds.size !== 1}
               className='w-full py-2 bg-purple-500 hover:bg-purple-600 disabled:bg-gray-600 text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-2'
+              aria-label={selectedNodeIds.size === 1 ? 'Send Drone to Selected Node' : 'Drone unavailable: Select a node on map'}
+              title={selectedNodeIds.size !== 1 ? 'Select exactly one node on the map to use this item' : undefined}
             >
               {selectedNodeIds.size === 1
                 ? 'Send Drone'
