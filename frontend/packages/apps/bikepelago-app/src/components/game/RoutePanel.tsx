@@ -78,27 +78,32 @@ const CategoryHeader = ({
   color: string;
   isOpen: boolean;
   onClick: () => void;
-}) => (
-  <button
-    onClick={onClick}
-    className='w-full flex items-center justify-between p-4 bg-[rgb(var(--color-surface-overlay))] hover:bg-[rgb(var(--color-surface-overlay))]/[0.08] transition-colors border-b border-[var(--color-border-hex)]'
-  >
-    <div className='flex items-center gap-3'>
-      <div
-        className='w-2.5 h-2.5 rounded-full'
-        style={{ backgroundColor: color }}
-      />
-      <span className='font-bold text-sm tracking-wide text-[var(--color-text-hex)]'>
-        {title} ({count})
-      </span>
-    </div>
-    {isOpen ? (
-      <ChevronUp className='w-4 h-4 text-[var(--color-text-subtle-hex)]' />
-    ) : (
-      <ChevronDown className='w-4 h-4 text-[var(--color-text-subtle-hex)]' />
-    )}
-  </button>
-);
+}) => {
+  const panelId = `category-${title.toLowerCase()}`;
+  return (
+    <button
+      onClick={onClick}
+      aria-expanded={isOpen}
+      aria-controls={panelId}
+      className='w-full flex items-center justify-between p-4 bg-[rgb(var(--color-surface-overlay))] hover:bg-[rgb(var(--color-surface-overlay))]/[0.08] transition-colors border-b border-[var(--color-border-hex)]'
+    >
+      <div className='flex items-center gap-3'>
+        <div
+          className='w-2.5 h-2.5 rounded-full'
+          style={{ backgroundColor: color }}
+        />
+        <span className='font-bold text-sm tracking-wide text-[var(--color-text-hex)]'>
+          {title} ({count})
+        </span>
+      </div>
+      {isOpen ? (
+        <ChevronUp className='w-4 h-4 text-[var(--color-text-subtle-hex)]' aria-hidden="true" />
+      ) : (
+        <ChevronDown className='w-4 h-4 text-[var(--color-text-subtle-hex)]' aria-hidden="true" />
+      )}
+    </button>
+  );
+};
 
 // ── Main component ────────────────────────────────────────────────────────────
 
@@ -278,7 +283,7 @@ const RoutePanel = ({ sessionId }: { sessionId: string }) => {
               </div>
             )}
             {openCategories.Available && (
-              <div className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'>
+              <div id='category-available' className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'>
                 {availableNodes.map((node) => (
                   <NodeListItem
                     key={node.id}
@@ -304,7 +309,7 @@ const RoutePanel = ({ sessionId }: { sessionId: string }) => {
             onClick={() => toggleCategory('Checked')}
           />
           {openCategories.Checked && (
-            <div className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'>
+            <div id='category-checked' className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'>
               {checkedNodes.map((node) => (
                 <NodeListItem
                   key={node.id}
@@ -329,7 +334,7 @@ const RoutePanel = ({ sessionId }: { sessionId: string }) => {
             onClick={() => toggleCategory('Hidden')}
           />
           {openCategories.Hidden && (
-            <div className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'>
+            <div id='category-hidden' className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'>
               {hiddenNodes.map((node) => (
                 <NodeListItem
                   key={node.id}
