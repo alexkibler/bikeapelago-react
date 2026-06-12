@@ -47,4 +47,16 @@ public class AdminControllersValidationTests
 
         Assert.IsType<BadRequestObjectResult>(result);
     }
+
+    [Fact]
+    public async Task GenericDataController_GetList_BlockedTable_ReturnsForbid()
+    {
+        var options = new DbContextOptionsBuilder<BikeapelagoDbContext>().Options;
+        await using var context = new BikeapelagoDbContext(options);
+        var controller = new GenericDataController(context);
+
+        var result = await controller.GetList("AspNetUsers", 1, 30);
+
+        Assert.IsType<ForbidResult>(result);
+    }
 }
