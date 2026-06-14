@@ -34,6 +34,22 @@ public class AdminControllersValidationTests
     }
 
     [Theory]
+    [InlineData("AspNetUsers")]
+    [InlineData("ApiLogs")]
+    public async Task GenericDataController_WithBlockedTable_ReturnsForbid(string tableName)
+    {
+        var options = new DbContextOptionsBuilder<BikeapelagoDbContext>()
+            .UseInMemoryDatabase(databaseName: "TestDatabase")
+            .Options;
+        await using var context = new BikeapelagoDbContext(options);
+        var controller = new GenericDataController(context);
+
+        var result = await controller.GetList(tableName, 1, 30);
+
+        Assert.IsType<ForbidResult>(result);
+    }
+
+    [Theory]
     [InlineData(0, 30)]
     [InlineData(1, 0)]
     [InlineData(1, 201)]
