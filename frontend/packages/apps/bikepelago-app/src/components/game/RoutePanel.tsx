@@ -81,6 +81,8 @@ const CategoryHeader = ({
 }) => (
   <button
     onClick={onClick}
+    aria-expanded={isOpen}
+    aria-controls={`category-content-${title.toLowerCase()}`}
     className='w-full flex items-center justify-between p-4 bg-[rgb(var(--color-surface-overlay))] hover:bg-[rgb(var(--color-surface-overlay))]/[0.08] transition-colors border-b border-[var(--color-border-hex)]'
   >
     <div className='flex items-center gap-3'>
@@ -278,7 +280,10 @@ const RoutePanel = ({ sessionId }: { sessionId: string }) => {
               </div>
             )}
             {openCategories.Available && (
-              <div className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'>
+              <div
+                id='category-content-available'
+                className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'
+              >
                 {availableNodes.map((node) => (
                   <NodeListItem
                     key={node.id}
@@ -304,7 +309,10 @@ const RoutePanel = ({ sessionId }: { sessionId: string }) => {
             onClick={() => toggleCategory('Checked')}
           />
           {openCategories.Checked && (
-            <div className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'>
+            <div
+              id='category-content-checked'
+              className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'
+            >
               {checkedNodes.map((node) => (
                 <NodeListItem
                   key={node.id}
@@ -329,7 +337,10 @@ const RoutePanel = ({ sessionId }: { sessionId: string }) => {
             onClick={() => toggleCategory('Hidden')}
           />
           {openCategories.Hidden && (
-            <div className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'>
+            <div
+              id='category-content-hidden'
+              className='max-h-64 overflow-y-auto bg-[var(--color-surface-hex)]/10'
+            >
               {hiddenNodes.map((node) => (
                 <NodeListItem
                   key={node.id}
