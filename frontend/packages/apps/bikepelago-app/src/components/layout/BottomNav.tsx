@@ -26,6 +26,8 @@ const BottomNav = () => {
             <button
               onClick={() => togglePanel('chat')}
               className={`flex flex-col items-center gap-1 p-2 transition-colors rounded-lg ${activePanel === 'chat' ? 'bg-[var(--color-primary-hex)]/20 text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
+              aria-expanded={activePanel === 'chat'}
+              aria-controls='game-side-panel'
             >
               <MessageSquare className='w-5 h-5' />
               <span className='text-[10px] font-bold uppercase tracking-wider'>
@@ -35,6 +37,8 @@ const BottomNav = () => {
             <button
               onClick={() => togglePanel('inventory')}
               className={`flex flex-col items-center gap-1 p-2 transition-colors rounded-lg ${activePanel === 'inventory' ? 'bg-[var(--color-primary-hex)]/20 text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
+              aria-expanded={activePanel === 'inventory'}
+              aria-controls='game-side-panel'
             >
               <Package className='w-5 h-5' />
               <span className='text-[10px] font-bold uppercase tracking-wider'>
@@ -44,6 +48,8 @@ const BottomNav = () => {
             <button
               onClick={() => togglePanel('route')}
               className={`flex flex-col items-center gap-1 p-2 transition-colors rounded-lg ${activePanel === 'route' ? 'bg-[var(--color-primary-hex)]/20 text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
+              aria-expanded={activePanel === 'route'}
+              aria-controls='game-side-panel'
             >
               <Map className='w-5 h-5' />
               <span className='text-[10px] font-bold uppercase tracking-wider'>
