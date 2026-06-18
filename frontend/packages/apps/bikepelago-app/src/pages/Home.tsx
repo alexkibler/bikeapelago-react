@@ -117,6 +117,7 @@ const Home = () => {
                 }}
                 className='absolute top-4 right-4 p-2 rounded-lg bg-neutral-800/50 text-neutral-500 hover:bg-red-500/20 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100 z-10'
                 title='Delete Session'
+                aria-label='Delete Session'
               >
                 <Trash2 className='w-4 h-4' />
               </button>
