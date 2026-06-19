@@ -70,6 +70,8 @@ const Sidebar = () => {
             <div className='h-px bg-[var(--color-border-hex)] my-4'></div>
 
             <button
+              aria-expanded={activePanel === 'chat'}
+              aria-controls='game-side-panel'
               onClick={() => togglePanel('chat')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${activePanel === 'chat' ? 'bg-[var(--color-primary-hex)]/10 text-[var(--color-primary-hex)] shadow-inner shadow-primary/5' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-text-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
             >
@@ -90,6 +92,8 @@ const Sidebar = () => {
             </button>
 
             <button
+              aria-expanded={activePanel === 'inventory'}
+              aria-controls='game-side-panel'
               onClick={() => togglePanel('inventory')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${activePanel === 'inventory' ? 'bg-[var(--color-primary-hex)]/10 text-[var(--color-primary-hex)] shadow-inner shadow-primary/5' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-text-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
             >
@@ -98,6 +102,8 @@ const Sidebar = () => {
             </button>
 
             <button
+              aria-expanded={activePanel === 'route'}
+              aria-controls='game-side-panel'
               onClick={() => togglePanel('route')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${activePanel === 'route' ? 'bg-[var(--color-primary-hex)]/10 text-[var(--color-primary-hex)] shadow-inner shadow-primary/5' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-text-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
             >
