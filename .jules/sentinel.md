@@ -12,3 +12,8 @@
 **Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was recording the raw `Authorization` header directly into the database (`ApiLogs` table). This meant that whenever a client or server error occurred, the plaintext JWT was stored, exposing active user sessions to anyone with database access.
 **Learning:** Logging entire HTTP headers without redaction often leads to the exposure of sensitive credentials, such as Bearer tokens, cookies, or API keys.
 **Prevention:** Always sanitize or selectively redact sensitive HTTP headers (especially `Authorization` and `Cookie`) before logging them to persistent storage.
+
+## 2024-06-22 - Fix Arbitrary CRUD Access on Identity Tables
+**Vulnerability:** The GenericDataController provided dynamic, reflection-based CRUD access to all tables in the BikeapelagoDbContext. This allowed an administrator (or an attacker who compromised an admin account) to arbitrarily modify sensitive ASP.NET Identity tables (AspNetUsers, AspNetUserRoles, etc.) or read raw password hashes and ApiLogs, leading to critical privilege escalation and data exposure.
+**Learning:** When using reflection and generic Entity Framework methods (like Set<T>() or GetEntityTypes()) to build automated admin controllers, all models mapped in the DbContext are implicitly exposed unless explicitly blocked. This often accidentally includes authentication data and internal audit logs.
+**Prevention:** Always implement a strict allowlist or blocklist for dynamic CRUD endpoints. Explicitly block access to sensitive tables like identity (AspNetUsers, AspNetUserRoles) and logs (ApiLogs) across all operations using a static list and case-insensitive string comparison.
