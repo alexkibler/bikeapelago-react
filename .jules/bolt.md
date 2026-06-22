@@ -1,3 +1,6 @@
 ## 2024-06-25 - Expensive JSON Parsing in Render Loop
 **Learning:** Found synchronous `JSON.parse` operations running on potentially large spatial data (polylines) directly inside the React component render loop in `GameView.tsx`. This causes the main thread to block and results in laggy UI interactions whenever the component re-renders (e.g., state updates not related to the polyline).
 **Action:** Always extract and memoize `JSON.parse` and array `.map()` transformations of large datasets using `useMemo` so they only recalculate when the source data actually changes.
+## 2026-06-22 - Optimize Multiple Array Filters in React Render
+**Learning:** In React components like `RoutePanel.tsx`, chaining multiple independent `.filter()` operations on a large array (like `nodes`) during every render is a common performance bottleneck. This forces redundant memory allocations and unnecessary render-blocking computations, especially as the list size grows.
+**Action:** Instead of calling `.filter()` multiple times, use a single O(N) loop to group items into categories, and strictly wrap this computation in a `useMemo` hook to ensure it only recalculates when the underlying array actually changes.
