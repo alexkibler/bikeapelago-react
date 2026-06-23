@@ -12,3 +12,7 @@
 **Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was recording the raw `Authorization` header directly into the database (`ApiLogs` table). This meant that whenever a client or server error occurred, the plaintext JWT was stored, exposing active user sessions to anyone with database access.
 **Learning:** Logging entire HTTP headers without redaction often leads to the exposure of sensitive credentials, such as Bearer tokens, cookies, or API keys.
 **Prevention:** Always sanitize or selectively redact sensitive HTTP headers (especially `Authorization` and `Cookie`) before logging them to persistent storage.
+## 2024-06-23 - Protect dynamic reflection endpoints
+**Vulnerability:** Reflection-based dynamic CRUD controller exposed sensitive system tables (like identity and logs) to arbitrary modifications by admin users.
+**Learning:** Dynamic endpoints that map route parameters directly to DbContext sets bypass standard access controls and business logic constraints.
+**Prevention:** Explicitly block access to sensitive tables in dynamic API controllers using a case-insensitive blocklist.
