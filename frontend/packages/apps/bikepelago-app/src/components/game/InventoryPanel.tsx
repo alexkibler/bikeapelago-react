@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 
 import {
   CheckCircle2,
@@ -143,7 +143,9 @@ const InventoryPanel = () => {
     }
   };
 
-  const otherItems = Object.values(
+  // Optimization: Memoize the otherItems calculation to prevent recalculating
+  // the array filtering and reduction on every component re-render.
+  const otherItems = useMemo(() => Object.values(
     receivedItems
       .filter(
         (i) =>
@@ -164,7 +166,7 @@ const InventoryPanel = () => {
         },
         {} as Record<number, { id: number; name: string; count: number }>,
       ),
-  );
+  ), [receivedItems, ITEMS.DETOUR.name, ITEMS.DRONE.name, ITEMS.SIGNAL_AMPLIFIER.name]);
 
   const ItemCount = ({ count, itemId }: { count: number; itemId: number }) => {
     if (debugMode) {
