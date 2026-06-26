@@ -344,12 +344,16 @@ export const DataExplorer: React.FC = () => {
                             setFormMode('edit');
                           }}
                           className='p-3 bg-zinc-900 text-zinc-600 hover:text-indigo-400 hover:border-indigo-500/30 border border-zinc-800 rounded-2xl transform hover:scale-110 active:scale-95 transition-all shadow-xl'
+                          aria-label='Edit entry'
+                          title='Edit entry'
                         >
                           <Edit2 size={18} />
                         </button>
                         <button
                           onClick={() => handleDelete(row)}
                           className='p-3 bg-zinc-900 text-zinc-600 hover:text-red-400 hover:border-red-500/30 border border-zinc-800 rounded-2xl transform hover:scale-110 active:scale-95 transition-all shadow-xl'
+                          aria-label='Delete entry'
+                          title='Delete entry'
                         >
                           <Trash2 size={18} />
                         </button>
@@ -388,6 +392,8 @@ export const DataExplorer: React.FC = () => {
               <button
                 onClick={() => setPreviewGeo(null)}
                 className='p-4 bg-zinc-800 hover:bg-zinc-700 rounded-3xl text-zinc-400 hover:text-white transition-all shadow-inner'
+                aria-label='Close preview'
+                title='Close preview'
               >
                 <X size={28} />
               </button>
