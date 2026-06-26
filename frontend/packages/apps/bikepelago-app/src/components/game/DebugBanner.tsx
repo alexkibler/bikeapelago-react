@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { API_BASE } from '../../lib/api';
 import { getToken } from '../../store/authStore';
@@ -14,9 +14,14 @@ const DebugBanner = () => {
   const [clearing, setClearing] = useState(false);
   const [completing, setCompleting] = useState(false);
 
-  if (!debugMode) return null;
+  // ⚡ Bolt Optimization: Memoize available nodes to prevent recalculation on every render.
+  // Also short-circuit the filter if debugMode is disabled to preserve the cold path performance.
+  const availableNodes = useMemo(
+    () => (debugMode ? nodes.filter((n) => n.state === 'Available') : []),
+    [nodes, debugMode],
+  );
 
-  const availableNodes = nodes.filter((n) => n.state === 'Available');
+  if (!debugMode) return null;
 
   const handleForceComplete = async () => {
     if (completing || !session) return;
