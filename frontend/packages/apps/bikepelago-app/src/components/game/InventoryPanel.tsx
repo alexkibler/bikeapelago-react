@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 
 import {
   CheckCircle2,
@@ -15,6 +15,25 @@ import { useArchipelagoStore } from '../../store/archipelagoStore';
 import { useDebugStore } from '../../store/debugStore';
 import { useGameStore } from '../../store/gameStore';
 
+// Define useful item names and IDs outside of the component to prevent recreating it on every render
+const ITEMS = {
+  DETOUR: { name: 'Detour', id: 802010 },
+  DRONE: { name: 'Drone', id: 802011 },
+  SIGNAL_AMPLIFIER: { name: 'Signal Amplifier', id: 802012 },
+  PASS_NORTH: { name: 'North Quadrant Pass', id: 802002 },
+  PASS_SOUTH: { name: 'South Quadrant Pass', id: 802003 },
+  PASS_EAST: { name: 'East Quadrant Pass', id: 802004 },
+  PASS_WEST: { name: 'West Quadrant Pass', id: 802005 },
+  RADIUS_INC: { name: 'Progressive Radius Increase', id: 802006 },
+};
+
+const EXCLUDED_ITEMS = new Set([
+  ITEMS.DETOUR.name,
+  ITEMS.DRONE.name,
+  ITEMS.SIGNAL_AMPLIFIER.name,
+  'Location Swap',
+]);
+
 const InventoryPanel = () => {
   const { id: sessionId } = useParams<{ id: string }>();
   const session = useGameStore((s) => s.session);
@@ -24,20 +43,17 @@ const InventoryPanel = () => {
   const [isUsing, setIsUsing] = useState(false);
   const debugMode = useDebugStore((s) => s.debugMode);
 
-  // Define useful item names and IDs
-  const ITEMS = {
-    DETOUR: { name: 'Detour', id: 802010 },
-    DRONE: { name: 'Drone', id: 802011 },
-    SIGNAL_AMPLIFIER: { name: 'Signal Amplifier', id: 802012 },
-    PASS_NORTH: { name: 'North Quadrant Pass', id: 802002 },
-    PASS_SOUTH: { name: 'South Quadrant Pass', id: 802003 },
-    PASS_EAST: { name: 'East Quadrant Pass', id: 802004 },
-    PASS_WEST: { name: 'West Quadrant Pass', id: 802005 },
-    RADIUS_INC: { name: 'Progressive Radius Increase', id: 802006 },
-  };
+  // ⚡ Bolt: memoize counts to prevent calculating across the whole array on every render
+  const itemCountsMap = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (let i = 0; i < receivedItems.length; i++) {
+      const itemId = receivedItems[i].id;
+      counts.set(itemId, (counts.get(itemId) || 0) + 1);
+    }
+    return counts;
+  }, [receivedItems]);
 
-  const receivedCount = (itemId: number) =>
-    receivedItems.filter((i) => i.id === itemId).length;
+  const receivedCount = (itemId: number) => itemCountsMap.get(itemId) || 0;
   const activeCount = (itemId: number, used: number | undefined) =>
     Math.max(0, receivedCount(itemId) - (used ?? 0));
 
@@ -143,28 +159,26 @@ const InventoryPanel = () => {
     }
   };
 
-  const otherItems = Object.values(
-    receivedItems
-      .filter(
-        (i) =>
-          ![
-            ITEMS.DETOUR.name,
-            ITEMS.DRONE.name,
-            ITEMS.SIGNAL_AMPLIFIER.name,
-            'Location Swap',
-          ].includes(i.name),
-      )
-      .reduce(
-        (acc, item) => {
-          if (!acc[item.id]) {
-            acc[item.id] = { ...item, count: 0 };
-          }
-          acc[item.id].count += 1;
-          return acc;
-        },
-        {} as Record<number, { id: number; name: string; count: number }>,
-      ),
-  );
+  // ⚡ Bolt: Use a single-pass loop instead of chained filter().reduce()
+  // and use a Set for O(1) exclusions instead of array .includes()
+  const otherItems = useMemo(() => {
+    const filteredItemsMap = new Map<
+      number,
+      { id: number; name: string; count: number }
+    >();
+
+    for (let i = 0; i < receivedItems.length; i++) {
+      const item = receivedItems[i];
+      if (!EXCLUDED_ITEMS.has(item.name)) {
+        filteredItemsMap.set(item.id, {
+          ...item,
+          count: itemCountsMap.get(item.id) || 0,
+        });
+      }
+    }
+
+    return Array.from(filteredItemsMap.values());
+  }, [receivedItems, itemCountsMap]);
 
   const ItemCount = ({ count, itemId }: { count: number; itemId: number }) => {
     if (debugMode) {
