@@ -24,6 +24,7 @@ const BottomNav = () => {
               </span>
             </Link>
             <button
+              aria-label='Toggle Chat panel'
               onClick={() => togglePanel('chat')}
               className={`flex flex-col items-center gap-1 p-2 transition-colors rounded-lg ${activePanel === 'chat' ? 'bg-[var(--color-primary-hex)]/20 text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
             >
@@ -33,6 +34,7 @@ const BottomNav = () => {
               </span>
             </button>
             <button
+              aria-label='Toggle Inventory panel'
               onClick={() => togglePanel('inventory')}
               className={`flex flex-col items-center gap-1 p-2 transition-colors rounded-lg ${activePanel === 'inventory' ? 'bg-[var(--color-primary-hex)]/20 text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
             >
@@ -42,6 +44,7 @@ const BottomNav = () => {
               </span>
             </button>
             <button
+              aria-label='Toggle Route Builder panel'
               onClick={() => togglePanel('route')}
               className={`flex flex-col items-center gap-1 p-2 transition-colors rounded-lg ${activePanel === 'route' ? 'bg-[var(--color-primary-hex)]/20 text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
             >
