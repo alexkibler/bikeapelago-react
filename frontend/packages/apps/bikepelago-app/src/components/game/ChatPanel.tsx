@@ -122,6 +122,7 @@ const ChatPanel = () => {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             disabled={status !== 'connected'}
+            aria-label='Chat message input'
             placeholder={
               status === 'connected'
                 ? 'Type a message or command...'
@@ -131,6 +132,14 @@ const ChatPanel = () => {
           />
           <button
             type='submit'
+            aria-label='Send message'
+            title={
+              status !== 'connected'
+                ? 'Connect to send messages'
+                : !inputValue.trim()
+                  ? 'Enter a message to send'
+                  : 'Send message'
+            }
             disabled={status !== 'connected' || !inputValue.trim()}
             className='w-10 h-10 bg-[var(--color-primary-hex)] hover:bg-[var(--color-primary-hover-hex)] disabled:opacity-30 disabled:bg-[var(--color-surface-alt-hex)] rounded-xl flex items-center justify-center transition-all shadow-lg active:scale-95'
           >
