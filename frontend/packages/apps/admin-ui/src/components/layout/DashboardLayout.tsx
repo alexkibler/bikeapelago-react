@@ -142,6 +142,8 @@ export const DashboardLayout: React.FC = () => {
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className='lg:hidden p-2 text-zinc-500'
+              aria-label='Toggle mobile menu'
+              title='Toggle mobile menu'
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
