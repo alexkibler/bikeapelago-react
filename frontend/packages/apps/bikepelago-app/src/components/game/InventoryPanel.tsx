@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 
 import {
   CheckCircle2,
@@ -143,28 +143,25 @@ const InventoryPanel = () => {
     }
   };
 
-  const otherItems = Object.values(
-    receivedItems
-      .filter(
-        (i) =>
-          ![
-            ITEMS.DETOUR.name,
-            ITEMS.DRONE.name,
-            ITEMS.SIGNAL_AMPLIFIER.name,
-            'Location Swap',
-          ].includes(i.name),
-      )
-      .reduce(
-        (acc, item) => {
-          if (!acc[item.id]) {
-            acc[item.id] = { ...item, count: 0 };
-          }
-          acc[item.id].count += 1;
-          return acc;
-        },
-        {} as Record<number, { id: number; name: string; count: number }>,
-      ),
-  );
+  const SKIP_NAMES = useMemo(() => new Set([
+    ITEMS.DETOUR.name,
+    ITEMS.DRONE.name,
+    ITEMS.SIGNAL_AMPLIFIER.name,
+    'Location Swap',
+  ]), [ITEMS.DETOUR.name, ITEMS.DRONE.name, ITEMS.SIGNAL_AMPLIFIER.name]);
+
+  // Bolt: Optimize chained array operations in render loop to a single pass memoized loop using a Set for O(1) lookups
+  const otherItems = useMemo(() => {
+    const acc: Record<number, { id: number; name: string; count: number }> = {};
+    for (const item of receivedItems) {
+      if (SKIP_NAMES.has(item.name)) continue;
+      if (!acc[item.id]) {
+        acc[item.id] = { ...item, count: 0 };
+      }
+      acc[item.id].count += 1;
+    }
+    return Object.values(acc);
+  }, [receivedItems, SKIP_NAMES]);
 
   const ItemCount = ({ count, itemId }: { count: number; itemId: number }) => {
     if (debugMode) {
