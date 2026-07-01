@@ -1,0 +1,56 @@
+--- api/Controllers/Admin/GenericDataController.cs
++++ api/Controllers/Admin/GenericDataController.cs
+@@ -13,6 +13,8 @@
+ {
+     private readonly BikeapelagoDbContext _context = context;
+
++    private static readonly string[] SensitiveTables = { "AspNetUsers", "AspNetUserRoles", "ApiLogs" };
++
+     [HttpGet("{tableName}")]
+     public async Task<IActionResult> GetList(string tableName, [FromQuery] int page = 1, [FromQuery] int perPage = 30)
+     {
++        if (SensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
++            return Forbid();
++
+         if (page < 1)
+             return BadRequest(new { message = "page must be at least 1." });
+
+@@ -67,6 +72,9 @@
+     [HttpGet("{tableName}/{id}")]
+     public async Task<IActionResult> GetOne(string tableName, string id)
+     {
++        if (SensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
++            return Forbid();
++
+         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
+         if (entityType == null) return NotFound();
+
+@@ -87,6 +95,9 @@
+     [HttpPost("{tableName}")]
+     public async Task<IActionResult> Create(string tableName, [FromBody] JsonElement body)
+     {
++        if (SensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
++            return Forbid();
++
+         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
+         if (entityType == null) return NotFound();
+
+@@ -103,6 +114,9 @@
+     [HttpPut("{tableName}/{id}")]
+     public async Task<IActionResult> Update(string tableName, string id, [FromBody] JsonElement body)
+     {
++        if (SensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
++            return Forbid();
++
+         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
+         if (entityType == null) return NotFound();
+
+@@ -128,6 +142,9 @@
+     [HttpDelete("{tableName}/{id}")]
+     public async Task<IActionResult> Delete(string tableName, string id)
+     {
++        if (SensitiveTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
++            return Forbid();
++
+         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
+         if (entityType == null) return NotFound();
