@@ -17,6 +17,7 @@ const BottomNav = () => {
             <Link
               to='/'
               className='flex flex-col items-center gap-1 p-2 text-[var(--color-text-muted-hex)] transition-colors hover:text-[var(--color-primary-hex)]'
+              title='Home'
             >
               <Home className='w-5 h-5' />
               <span className='text-[10px] font-bold uppercase tracking-wider'>
@@ -26,6 +27,7 @@ const BottomNav = () => {
             <button
               onClick={() => togglePanel('chat')}
               className={`flex flex-col items-center gap-1 p-2 transition-colors rounded-lg ${activePanel === 'chat' ? 'bg-[var(--color-primary-hex)]/20 text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
+              title='Game Chat'
             >
               <MessageSquare className='w-5 h-5' />
               <span className='text-[10px] font-bold uppercase tracking-wider'>
@@ -35,6 +37,7 @@ const BottomNav = () => {
             <button
               onClick={() => togglePanel('inventory')}
               className={`flex flex-col items-center gap-1 p-2 transition-colors rounded-lg ${activePanel === 'inventory' ? 'bg-[var(--color-primary-hex)]/20 text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
+              title='Inventory'
             >
               <Package className='w-5 h-5' />
               <span className='text-[10px] font-bold uppercase tracking-wider'>
@@ -44,6 +47,7 @@ const BottomNav = () => {
             <button
               onClick={() => togglePanel('route')}
               className={`flex flex-col items-center gap-1 p-2 transition-colors rounded-lg ${activePanel === 'route' ? 'bg-[var(--color-primary-hex)]/20 text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)] hover:bg-[rgb(var(--color-surface-overlay))]'}`}
+              title='Route Builder'
             >
               <Map className='w-5 h-5' />
               <span className='text-[10px] font-bold uppercase tracking-wider'>
@@ -56,6 +60,7 @@ const BottomNav = () => {
             <Link
               to='/'
               className={`flex flex-col items-center gap-1 p-2 transition-colors ${pathname === '/' ? 'text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)]'}`}
+              title='Dashboard'
             >
               <Home className='w-5 h-5' />
               <span className='text-[10px] font-bold uppercase tracking-wider'>
@@ -65,6 +70,7 @@ const BottomNav = () => {
             <Link
               to='/new-game'
               className={`flex flex-col items-center gap-1 p-2 transition-colors ${pathname.startsWith('/new-game') ? 'text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)]'}`}
+              title='Start New Game'
             >
               <svg
                 xmlns='http://www.w3.org/2000/svg'
@@ -91,6 +97,7 @@ const BottomNav = () => {
             <Link
               to='/yaml-creator'
               className={`flex flex-col items-center gap-1 p-2 transition-colors ${pathname === '/yaml-creator' ? 'text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)]'}`}
+              title='Create YAML'
             >
               <svg
                 xmlns='http://www.w3.org/2000/svg'
@@ -113,6 +120,7 @@ const BottomNav = () => {
             <Link
               to='/settings'
               className={`flex flex-col items-center gap-1 p-2 transition-colors ${pathname === '/settings' ? 'text-[var(--color-primary-hex)]' : 'text-[var(--color-text-muted-hex)] hover:text-[var(--color-primary-hex)]'}`}
+              title='Settings'
             >
               <svg
                 xmlns='http://www.w3.org/2000/svg'
