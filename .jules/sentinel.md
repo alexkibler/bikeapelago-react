@@ -12,3 +12,7 @@
 **Vulnerability:** The error logging middleware (`ErrorLoggingMiddleware.cs`) was recording the raw `Authorization` header directly into the database (`ApiLogs` table). This meant that whenever a client or server error occurred, the plaintext JWT was stored, exposing active user sessions to anyone with database access.
 **Learning:** Logging entire HTTP headers without redaction often leads to the exposure of sensitive credentials, such as Bearer tokens, cookies, or API keys.
 **Prevention:** Always sanitize or selectively redact sensitive HTTP headers (especially `Authorization` and `Cookie`) before logging them to persistent storage.
+## 2024-07-04 - Fix IDOR/Auth Bypass in Admin Generic Data Controller
+**Vulnerability:** The GenericDataController allowed read/write access to any database table dynamically via EF Core reflection, meaning admins could modify sensitive Identity tables (AspNetUsers, roles) or system logs (ApiLogs) directly, bypassing standard service checks.
+**Learning:** Dynamic, reflection-based administrative APIs must strictly scope allowed tables, rather than permitting blanket access to the entire DbContext model.
+**Prevention:** Always implement an explicit allowlist or blocklist for table names when exposing generic REST endpoints over a database context.
