@@ -59,6 +59,8 @@ export const GenericDataForm: React.FC<GenericDataFormProps> = ({
             </p>
           </div>
           <button
+            aria-label='Close modal'
+            title='Close modal'
             onClick={onCancel}
             className='p-2 hover:bg-zinc-800 rounded-xl text-zinc-400'
           >
