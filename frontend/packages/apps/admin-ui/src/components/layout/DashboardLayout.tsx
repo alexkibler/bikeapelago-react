@@ -122,6 +122,8 @@ export const DashboardLayout: React.FC = () => {
             </div>
 
             <button
+              aria-label='Logout'
+              title='Logout'
               onClick={handleLogout}
               className='flex items-center gap-4 w-full px-6 py-4 rounded-2xl text-zinc-500 hover:text-red-400 hover:bg-red-500/5 transition-all group'
             >
@@ -140,6 +142,8 @@ export const DashboardLayout: React.FC = () => {
         <header className='h-20 border-b border-[#18181b] flex items-center justify-between px-8 bg-[#09090b]/50 backdrop-blur-md'>
           <div className='flex items-center gap-6'>
             <button
+              aria-label='Toggle mobile menu'
+              title='Toggle mobile menu'
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className='lg:hidden p-2 text-zinc-500'
             >

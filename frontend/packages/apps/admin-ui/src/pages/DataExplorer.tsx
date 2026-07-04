@@ -339,6 +339,8 @@ export const DataExplorer: React.FC = () => {
                     <td className='p-6 sticky right-0 bg-[#020203] group-hover:bg-[#09090b] transition-colors shadow-[-20px_0_30px_-10px_rgba(0,0,0,0.8)] border-l border-[#18181b]'>
                       <div className='flex items-center gap-3 justify-center'>
                         <button
+                          aria-label='Edit record'
+                          title='Edit record'
                           onClick={() => {
                             setSelectedRow(row);
                             setFormMode('edit');
@@ -348,6 +350,8 @@ export const DataExplorer: React.FC = () => {
                           <Edit2 size={18} />
                         </button>
                         <button
+                          aria-label='Delete record'
+                          title='Delete record'
                           onClick={() => handleDelete(row)}
                           className='p-3 bg-zinc-900 text-zinc-600 hover:text-red-400 hover:border-red-500/30 border border-zinc-800 rounded-2xl transform hover:scale-110 active:scale-95 transition-all shadow-xl'
                         >
@@ -386,6 +390,8 @@ export const DataExplorer: React.FC = () => {
                 </div>
               </div>
               <button
+                aria-label='Close preview'
+                title='Close preview'
                 onClick={() => setPreviewGeo(null)}
                 className='p-4 bg-zinc-800 hover:bg-zinc-700 rounded-3xl text-zinc-400 hover:text-white transition-all shadow-inner'
               >
