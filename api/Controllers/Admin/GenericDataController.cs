@@ -13,9 +13,17 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
 {
     private readonly BikeapelagoDbContext _context = context;
 
+    // Security: Block access to sensitive identity and log tables via generic admin endpoints
+    private static readonly HashSet<string> BlockedTables = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "AspNetUsers", "AspNetRoles", "AspNetUserRoles", "AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "ApiLogs"
+    };
+
     [HttpGet("{tableName}")]
     public async Task<IActionResult> GetList(string tableName, [FromQuery] int page = 1, [FromQuery] int perPage = 30)
     {
+        if (BlockedTables.Contains(tableName)) return Forbid();
+
         if (page < 1)
             return BadRequest(new { message = "page must be at least 1." });
 
@@ -68,6 +76,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpGet("{tableName}/{id}")]
     public async Task<IActionResult> GetOne(string tableName, string id)
     {
+        if (BlockedTables.Contains(tableName)) return Forbid();
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
@@ -87,6 +97,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpPost("{tableName}")]
     public async Task<IActionResult> Create(string tableName, [FromBody] JsonElement body)
     {
+        if (BlockedTables.Contains(tableName)) return Forbid();
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
@@ -103,6 +115,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpPut("{tableName}/{id}")]
     public async Task<IActionResult> Update(string tableName, string id, [FromBody] JsonElement body)
     {
+        if (BlockedTables.Contains(tableName)) return Forbid();
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
@@ -128,6 +142,8 @@ public class GenericDataController(BikeapelagoDbContext context) : ControllerBas
     [HttpDelete("{tableName}/{id}")]
     public async Task<IActionResult> Delete(string tableName, string id)
     {
+        if (BlockedTables.Contains(tableName)) return Forbid();
+
         var entityType = _context.Model.GetEntityTypes().FirstOrDefault(e => e.GetTableName() == tableName);
         if (entityType == null) return NotFound();
 
